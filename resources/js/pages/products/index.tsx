@@ -35,7 +35,14 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 export default function Products({ products }: { products: Product[] }) {
     const [isSheetOpen, setIsSheetOpen] = React.useState(false);
-    const { data, setData, post, processing, errors } = useForm({
+    const {
+        data,
+        setData,
+        post,
+        processing,
+        errors,
+        delete: destroy,
+    } = useForm({
         name: '',
         description: '',
         price: '',
@@ -54,6 +61,10 @@ export default function Products({ products }: { products: Product[] }) {
                 });
             },
         });
+    }
+
+    function deleteProduct(id: number) {
+        destroy(`/products/${id}`);
     }
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -112,7 +123,7 @@ export default function Products({ products }: { products: Product[] }) {
                                                     <AlertDialogCancel>
                                                         Cancel
                                                     </AlertDialogCancel>
-                                                    <AlertDialogAction>
+                                                    <AlertDialogAction onClick={() => deleteProduct(product.id)}>
                                                         Delete
                                                     </AlertDialogAction>
                                                 </AlertDialogFooter>

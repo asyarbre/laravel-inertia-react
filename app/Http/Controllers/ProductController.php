@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
@@ -25,5 +26,12 @@ class ProductController extends Controller
         Product::create($request->all());
 
         return to_route('products.index')->with('message', 'Product created successfully.');
+    }
+
+    public function destroy(Product $product)
+    {
+        $product->delete();
+
+        return to_route('products.index')->with('message', 'Product deleted successfully at ' . Carbon::now());
     }
 }
