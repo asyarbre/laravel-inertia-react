@@ -9,7 +9,9 @@ class ProductController extends Controller
 {
     public function index()
     {
-        return Inertia('products/index');
+        $products = Product::all();
+
+        return Inertia('products/index', compact('products'));
     }
 
     public function store(Request $request)

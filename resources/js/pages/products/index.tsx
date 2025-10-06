@@ -1,22 +1,30 @@
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
-    Sheet,
-    SheetClose,
-    SheetContent,
-    SheetFooter,
-    SheetHeader,
-    SheetTitle,
-    SheetTrigger,
-} from '@/components/ui/sheet';
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { useFlashToast } from '@/hooks/use-flash-toast';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
+import { Product } from '@/types/product';
 import { Head, useForm } from '@inertiajs/react';
-import { AlertCircleIcon } from 'lucide-react';
 import React from 'react';
-import { useFlashToast } from '@/hooks/use-flash-toast';
+import { ProductSheet } from './product-sheet';
+import { Button } from '@/components/ui/button';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -25,7 +33,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-export default function Products() {
+export default function Products({ products }: { products: Product[] }) {
     const [isSheetOpen, setIsSheetOpen] = React.useState(false);
     const { data, setData, post, processing, errors } = useForm({
         name: '',
@@ -51,83 +59,71 @@ export default function Products() {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Products" />
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-                    <SheetTrigger asChild>
-                        <Button className="w-28">Create Product</Button>
-                    </SheetTrigger>
-                    <SheetContent>
-                        <form action="" onSubmit={submit}>
-                            <SheetHeader>
-                                <SheetTitle>Create Product</SheetTitle>
-                                {Object.keys(errors).length > 0 && (
-                                    <Alert variant="destructive">
-                                        <AlertCircleIcon />
-                                        <AlertTitle>
-                                            Validation Error
-                                        </AlertTitle>
-                                        <AlertDescription>
-                                            {Object.entries(errors).map(
-                                                ([key, value]) => (
-                                                    <ul
-                                                        className="list-inside list-disc"
-                                                        key={key}
-                                                    >
-                                                        <li>{value}</li>
-                                                    </ul>
-                                                ),
-                                            )}
-                                        </AlertDescription>
-                                    </Alert>
-                                )}
-                            </SheetHeader>
-                            <div className="grid flex-1 auto-rows-min gap-6 px-4">
-                                <div className="grid gap-3">
-                                    <Label htmlFor="name">Name</Label>
-                                    <Input
-                                        id="name"
-                                        value={data.name}
-                                        onChange={(e) =>
-                                            setData('name', e.target.value)
-                                        }
-                                    />
-                                </div>
-                                <div className="grid gap-3">
-                                    <Label htmlFor="description">
-                                        Description
-                                    </Label>
-                                    <Input
-                                        id="description"
-                                        value={data.description}
-                                        onChange={(e) =>
-                                            setData(
-                                                'description',
-                                                e.target.value,
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="grid gap-3">
-                                    <Label htmlFor="price">Price</Label>
-                                    <Input
-                                        id="price"
-                                        value={data.price}
-                                        onChange={(e) =>
-                                            setData('price', e.target.value)
-                                        }
-                                    />
-                                </div>
-                            </div>
-                            <SheetFooter>
-                                <Button type="submit" disabled={processing}>
-                                    Create Product
-                                </Button>
-                                <SheetClose asChild>
-                                    <Button variant="outline">Close</Button>
-                                </SheetClose>
-                            </SheetFooter>
-                        </form>
-                    </SheetContent>
-                </Sheet>
+                <ProductSheet
+                    isOpen={isSheetOpen}
+                    setIsOpen={setIsSheetOpen}
+                    data={data}
+                    setData={setData}
+                    errors={errors}
+                    processing={processing}
+                    onSubmit={submit}
+                />
+                <div className="rounded-xl bg-muted/50 p-4">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead className="w-[100px]">ID</TableHead>
+                                <TableHead>Name</TableHead>
+                                <TableHead>Description</TableHead>
+                                <TableHead>Price</TableHead>
+                                <TableHead className="text-right">
+                                    Actions
+                                </TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {products.map((product) => (
+                                <TableRow key={product.id}>
+                                    <TableCell>{product.id}</TableCell>
+                                    <TableCell>{product.name}</TableCell>
+                                    <TableCell>{product.description}</TableCell>
+                                    <TableCell>{product.price}</TableCell>
+                                    <TableCell className="text-right">
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                <Button variant="destructive">
+                                                    Delete
+                                                </Button>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                    <AlertDialogTitle>
+                                                        You want to delete product {product.name} ?
+                                                    </AlertDialogTitle>
+                                                    <AlertDialogDescription>
+                                                        This action cannot be
+                                                        undone. This will
+                                                        permanently delete your
+                                                        account and remove your
+                                                        data from our servers.
+                                                    </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                    <AlertDialogCancel>
+                                                        Cancel
+                                                    </AlertDialogCancel>
+                                                    <AlertDialogAction>
+                                                        Delete
+                                                    </AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </div>
             </div>
         </AppLayout>
     );
