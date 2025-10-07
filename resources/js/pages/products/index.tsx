@@ -24,6 +24,7 @@ import { Product } from '@/types/product';
 import { Head, useForm } from '@inertiajs/react';
 import React from 'react';
 import { ProductSheet } from './product-sheet';
+import { ProductUpdateSheet } from './product-update-sheet';
 import { Button } from '@/components/ui/button';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -35,6 +36,9 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 export default function Products({ products }: { products: Product[] }) {
     const [isSheetOpen, setIsSheetOpen] = React.useState(false);
+    const [isUpdateSheetOpen, setIsUpdateSheetOpen] = React.useState(false);
+    const [selectedProduct, setSelectedProduct] = React.useState<Product | null>(null);
+    
     const {
         data,
         setData,
@@ -47,6 +51,20 @@ export default function Products({ products }: { products: Product[] }) {
         description: '',
         price: '',
     });
+
+    const {
+        data: updateData,
+        setData: setUpdateData,
+        put,
+        processing: updateProcessing,
+        errors: updateErrors,
+        reset,
+    } = useForm({
+        name: '',
+        description: '',
+        price: '',
+    });
+    
     useFlashToast();
 
     function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -66,6 +84,29 @@ export default function Products({ products }: { products: Product[] }) {
     function deleteProduct(id: number) {
         destroy(`/products/${id}`);
     }
+
+    function openUpdateSheet(product: Product) {
+        setSelectedProduct(product);
+        setUpdateData({
+            name: product.name,
+            description: product.description || '',
+            price: product.price.toString(),
+        });
+        setIsUpdateSheetOpen(true);
+    }
+
+    function submitUpdate(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        if (!selectedProduct) return;
+        
+        put(`/products/${selectedProduct.id}`, {
+            onSuccess: () => {
+                setIsUpdateSheetOpen(false);
+                setSelectedProduct(null);
+                reset();
+            },
+        });
+    }
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Products" />
@@ -79,6 +120,18 @@ export default function Products({ products }: { products: Product[] }) {
                     processing={processing}
                     onSubmit={submit}
                 />
+                {selectedProduct && (
+                    <ProductUpdateSheet
+                        isOpen={isUpdateSheetOpen}
+                        setIsOpen={setIsUpdateSheetOpen}
+                        product={selectedProduct}
+                        data={updateData}
+                        setData={setUpdateData}
+                        errors={updateErrors}
+                        processing={updateProcessing}
+                        onSubmit={submitUpdate}
+                    />
+                )}
                 <div className="rounded-xl bg-muted/50 p-4">
                     <Table>
                         <TableHeader>
@@ -100,12 +153,19 @@ export default function Products({ products }: { products: Product[] }) {
                                     <TableCell>{product.description}</TableCell>
                                     <TableCell>{product.price}</TableCell>
                                     <TableCell className="text-right">
-                                        <AlertDialog>
-                                            <AlertDialogTrigger asChild>
-                                                <Button variant="destructive">
-                                                    Delete
-                                                </Button>
-                                            </AlertDialogTrigger>
+                                        <div className="flex justify-end gap-2">
+                                            <Button 
+                                                variant="outline" 
+                                                onClick={() => openUpdateSheet(product)}
+                                            >
+                                                Edit
+                                            </Button>
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                    <Button variant="destructive">
+                                                        Delete
+                                                    </Button>
+                                                </AlertDialogTrigger>
                                             <AlertDialogContent>
                                                 <AlertDialogHeader>
                                                     <AlertDialogTitle>
@@ -129,6 +189,7 @@ export default function Products({ products }: { products: Product[] }) {
                                                 </AlertDialogFooter>
                                             </AlertDialogContent>
                                         </AlertDialog>
+                                        </div>
                                     </TableCell>
                                 </TableRow>
                             ))}

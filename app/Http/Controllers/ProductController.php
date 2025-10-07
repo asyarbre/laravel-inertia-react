@@ -28,6 +28,19 @@ class ProductController extends Controller
         return to_route('products.index')->with('message', 'Product created successfully.');
     }
 
+    public function update(Request $request, Product $product)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'price' => 'required|numeric|min:0',
+        ]);
+
+        $product->update($request->all());
+
+        return to_route('products.index')->with('message', 'Product updated successfully.');
+    }
+
     public function destroy(Product $product)
     {
         $product->delete();
